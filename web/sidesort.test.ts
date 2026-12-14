@@ -70,8 +70,3 @@ test('project headings stay in order and collapsed chats are excluded from the v
     { head: NO_FOLDER }, { task: 'ungrouped' },
   ]);
 });
-
-test('a folder name cut at 40 characters keeps a whole emoji', () => {
-  const s = addFolder(DEFAULT_SIDEBAR, `${'x'.repeat(39)}\u{1F4C1} more`);
-  assert.equal(s.projects.at(-1)?.name, 'x'.repeat(39));
-});

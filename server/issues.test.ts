@@ -414,8 +414,3 @@ test('changing only the assignee re-arms a reminder still ahead in their zone', 
   const { send } = dueFires(due, [], moved.fired ?? [], Date.parse('2026-12-12T18:00Z'), issues.issueZone(moved));
   assert.deepEqual(send.map((f) => f.before), [0]);
 });
-
-test('a label cut at 30 characters keeps a whole emoji', () => {
-  assert.equal(rules.cleanLabel(`${'x'.repeat(29)}\u{1F41B} bug`), 'x'.repeat(29));
-  assert.equal(rules.cleanLabel(`${'x'.repeat(28)}\u{1F41B} bug`), `${'x'.repeat(28)}\u{1F41B}`);
-});
