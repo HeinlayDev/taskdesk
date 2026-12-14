@@ -232,3 +232,8 @@ test('reminder titles have German for every step, also steps the editors do not 
   for (const s of rules.REMIND_STEPS) assert.ok(!/due/.test(de(s.min)), `${s.label}: ${de(s.min)}`);
   assert.equal(serverTextIn('en', todos.noteText('Pay rent', { key: 'k', at: 0, before: 2880 }).title), 'To-do due in 2 days');
 });
+
+test('a group name cut at 40 characters keeps a whole emoji', () => {
+  assert.equal(rules.cleanGroupName(`${'x'.repeat(39)}\u{1F389} party`), 'x'.repeat(39));
+  assert.equal(rules.cleanGroupName(`${'x'.repeat(38)}\u{1F389} party`), `${'x'.repeat(38)}\u{1F389}`);
+});

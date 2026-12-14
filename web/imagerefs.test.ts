@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from './imagerefs.ts';
-import { dropSpot, fileLine, goneRefs, parseFileLine, plainRefs, promptFirstLine, snapSelection } from './imagerefs.ts';
+import { clip, cutLine, dropSpot, fileLine, goneRefs, parseFileLine, plainRefs, promptFirstLine, snapSelection } from './imagerefs.ts';
 
 // The reply box writes labels with a no-break space (imageRef); the cases below read them with a plain one.
 const norm = <T>(v: T): T =>
@@ -142,4 +142,16 @@ test('promptFirstLine strips [image #n] chips and skips image-only lines', () =>
   assert.equal(promptFirstLine('[image\u00A0#1]\n\nFix the bug'), 'Fix the bug');
   assert.equal(promptFirstLine('Check [image #1] here'), 'Check here');
   assert.equal(promptFirstLine('[image #1]'), '');
+});
+
+test('clip and cutLine never cut an emoji in half', () => {
+  const emoji = '\u{1F600}'; // two UTF-16 code units
+  assert.equal(clip('abc', 5), 'abc');
+  assert.equal(clip('abcdef', 3), 'abc');
+  assert.equal(clip(`ab${emoji}c`, 4), `ab${emoji}`);
+  assert.equal(clip(`ab${emoji}c`, 3), 'ab'); // 3 would end inside the emoji
+  assert.equal(clip(`${emoji}`, 1), '');
+  assert.equal(cutLine(`${'x'.repeat(6)}${emoji}yyy`, 10), `${'x'.repeat(6)}…`);
+  assert.equal(cutLine(`${'x'.repeat(5)}${emoji}yyyy`, 10), `${'x'.repeat(5)}${emoji}…`);
+  assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(clip('x'.repeat(39) + emoji, 40)));
 });
